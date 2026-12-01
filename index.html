@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SoundLab – Play &amp; Record 10 Audio Formats</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1b20;--mute:#6b6670;--acc:#e4572e;--line:#e3ded4;--ok:#2a9d6f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15131a;--card:#201d28;--ink:#f1eee8;--mute:#a29cab;--line:#34303e}}
+:root[data-theme="dark"]{--bg:#15131a;--card:#201d28;--ink:#f1eee8;--mute:#a29cab;--line:#34303e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;padding:.7rem 1.2rem}
+.logo{font-weight:800;font-size:1.2rem;letter-spacing:-.02em}.logo b{color:var(--acc)}
+nav{display:flex;gap:.3rem;flex-wrap:wrap}
+nav a{color:var(--mute);text-decoration:none;padding:.4rem .8rem;border-radius:99px;font-weight:600;font-size:.92rem}
+nav a.on{background:var(--acc);color:#fff}
+main{max-width:980px;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+.page{display:none}.page.on{display:block}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;letter-spacing:-.03em;margin:.5rem 0}
+h2{margin-top:0}
+p{color:var(--mute);max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.9rem;margin-top:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem;text-align:left;color:var(--ink);font:inherit;cursor:pointer;transition:transform .12s,border-color .12s}
+.card:hover{transform:translateY(-2px);border-color:var(--acc)}
+.card.play{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.card.bad{opacity:.55;cursor:not-allowed}
+.card .f{font-weight:800;font-size:1.05rem}.card .s{color:var(--mute);font-size:.85rem}
+.card .st{margin-top:.5rem;font-size:.8rem;color:var(--ok);min-height:1.2em}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:99px;padding:.7rem 1.4rem;font:inherit;font-weight:700;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:.45rem .9rem;border-radius:99px;cursor:pointer;font:inherit;font-size:.88rem;font-weight:600}
+.chip.on{background:var(--ink);color:var(--bg)}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.2rem}
+.time{font-size:2.4rem;font-weight:800;font-variant-numeric:tabular-nums}
+.meter{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:.6rem 0 1rem}
+.meter i{display:block;height:100%;width:0;background:var(--acc);transition:width .08s}
+.take{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;border-top:1px solid var(--line);padding:.7rem 0}
+.take audio{flex:1;min-width:200px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line);white-space:nowrap}
+.ok{color:var(--ok);font-weight:700}.no{color:var(--mute)}
+.msg{color:var(--acc);font-size:.9rem;min-height:1.3em}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">Sound<b>Lab</b> 🎧</div>
+<nav id="nav">
+<a href="#home">Home</a><a href="#library">Sound Library</a><a href="#recorder">Recorder</a><a href="#formats">Formats</a>
+</nav>
+</header>
+<main>
+
+<section class="page" id="home">
+<h1>Play it. Record it.<br>In ten audio formats.</h1>
+<p>SoundLab is a small four-page audio workshop. Every sound is synthesised in your browser and encoded on demand into a different audio format, then played when you click it. You can also record from your microphone for up to one minute and save the take in the format of your choice.</p>
+<p style="margin-top:1.2rem"><a class="btn" href="#library" style="text-decoration:none;display:inline-block">Open the Sound Library</a>
+<a class="btn alt" href="#recorder" style="text-decoration:none;display:inline-block;margin-left:.4rem">Go to Recorder</a></p>
+<div class="grid">
+<div class="card"><div class="f">1 · Library</div><div class="s">Ten sounds, ten formats, click to play.</div></div>
+<div class="card"><div class="f">2 · Recorder</div><div class="s">Record up to 60 seconds, pick the output format.</div></div>
+<div class="card"><div class="f">3 · Formats</div><div class="s">What each format is and what your browser supports.</div></div>
+</div>
+</section>
+
+<section class="page" id="library">
+<h2>Sound Library</h2>
+<p>Click any card. The sound is encoded into that card’s format right now, then played. Cards dim if your browser can’t decode that format.</p>
+<div class="grid" id="lib"></div>
+<p class="msg" id="libmsg"></p>
+</section>
+
+<section class="page" id="recorder">
+<h2>Recorder</h2>
+<p>Choose an output format, then record for up to one minute. It stops automatically at 60 seconds.</p>
+<div class="chips" id="chips"></div>
+<div class="rec">
+<div class="time" id="time">00:00 / 01:00</div>
+<div class="meter"><i id="lvl"></i></div>
+<button class="btn" id="recbtn">● Start recording</button>
+<p class="msg" id="recmsg"></p>
+<div id="takes"></div>
+</div>
+</section>
+
+<section class="page" id="formats">
+<h2>Formats</h2>
+<p>All ten formats used on this site, with live support detection for your browser.</p>
+<div class="tw"><table id="ftable"><thead><tr><th>#</th><th>Format</th><th>Type</th><th>About</th><th>Your browser</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+</main>
+<script>
+const SR=22050;
+const $=s=>document.querySelector(s);
+/* ---------- encoders ---------- */
+const clamp=x=>Math.max(-1,Math.min(1,x));
+function wav(f,sr,code,bits){
+  const bps=bits/8,n=f.length,ext=code!==1,h=ext?58:44;
+  const b=new ArrayBuffer(h+n*bps),d=new DataView(b);
+  const str=(o,s)=>[...s].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));
+  str(0,'RIFF');d.setUint32(4,b.byteLength-8,true);str(8,'WAVE');str(12,'fmt ');
+  d.setUint32(16,ext?18:16,true);d.setUint16(20,code,true);d.setUint16(22,1,true);
+  d.setUint32(24,sr,true);d.setUint32(28,sr*bps,true);d.setUint16(32,bps,true);d.setUint16(34,bits,true);
+  let o=36;
+  if(ext){d.setUint16(36,0,true);str(38,'fact');d.setUint32(42,4,true);d.setUint32(46,n,true);o=50}
+  str(o,'data');d.setUint32(o+4,n*bps,true);o+=8;
+  for(let i=0;i<n;i++,o+=bps){
+    const s=clamp(f[i]);
+    if(code===3)d.setFloat32(o,s,true);
+    else if(code===6)d.setUint8(o,alaw(pcm16(s)));
+    else if(code===7)d.setUint8(o,ulaw(pcm16(s)));
+    else if(bits===8)d.setUint8(o,Math.round(s*127+128));
+    else d.setInt16(o,pcm16(s),true);
+  }
+  return new Blob([b],{type:'audio/wav'});
+}
+const pcm16=s=>Math.round(s<0?s*32768:s*32767);
+function ulaw(p){let sg=p<0?0x80:0;if(p<0)p=-p;p=Math.min(32635,p)+132;let e=7;for(let m=0x4000;(p&m)===0&&e>0;e--,m>>=1);return ~(sg|(e<<4)|((p>>(e+3))&15))&255}
+function alaw(p){let m;p>>=3;if(p>=0)m=0xD5;else{m=0x55;p=-p-1}
+  const se=[0x1F,0x3F,0x7F,0xFF,0x1FF,0x3FF,0x7FF,0xFFF];let sg=se.findIndex(x=>p<=x);
+  if(sg<0)return 0x7F^m;let a=sg<<4;a|=sg<2?(p>>1)&15:(p>>sg)&15;return a^m}
+function au(f,sr){const n=f.length,b=new ArrayBuffer(24+n*2),d=new DataView(b);
+  d.setUint32(0,0x2e736e64);d.setUint32(4,24);d.setUint32(8,0xffffffff);d.setUint32(12,3);d.setUint32(16,sr);d.setUint32(20,1);
+  for(let i=0;i<n;i++)d.setInt16(24+i*2,pcm16(clamp(f[i])));return new Blob([b],{type:'audio/basic'})}
+function aiff(f,sr){const n=f.length,b=new ArrayBuffer(54+n*2),d=new DataView(b);
+  const str=(o,s)=>[...s].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));
+  str(0,'FORM');d.setUint32(4,46+n*2);str(8,'AIFF');str(12,'COMM');d.setUint32(16,18);d.setInt16(20,1);d.setUint32(22,n);d.setInt16(26,16);
+  const ex=Math.floor(Math.log2(sr));d.setUint16(28,16383+ex);d.setBigUint64(30,BigInt(sr)<<BigInt(63-ex));
+  str(38,'SSND');d.setUint32(42,n*2+8);d.setUint32(46,0);d.setUint32(50,0);
+  for(let i=0;i<n;i++)d.setInt16(54+i*2,pcm16(clamp(f[i])));return new Blob([b],{type:'audio/aiff'})}
+function mp3(f,sr){if(!window.lamejs)throw Error('MP3 encoder failed to load');
+  const e=new lamejs.Mp3Encoder(1,sr,128),i16=Int16Array.from(f,s=>pcm16(clamp(s))),out=[];
+  for(let i=0;i<i16.length;i+=1152){const c=e.encodeBuffer(i16.subarray(i,i+1152));if(c.length)out.push(new Uint8Array(c))}
+  const t=e.flush();if(t.length)out.push(new Uint8Array(t));return new Blob(out,{type:'audio/mpeg'})}
+async function viaMR(f,sr,mime){
+  if(!window.MediaRecorder||!MediaRecorder.isTypeSupported(mime))throw Error('Not supported by this browser');
+  const ac=new AudioContext(),dest=ac.createMediaStreamDestination(),rec=new MediaRecorder(dest.stream,{mimeType:mime}),parts=[];
+  rec.ondataavailable=e=>e.data.size&&parts.push(e.data);
+  const buf=ac.createBuffer(1,f.length,sr);buf.copyToChannel(f,0);
+  const src=ac.createBufferSource();src.buffer=buf;src.connect(dest);
+  const done=new Promise(r=>rec.onstop=r);rec.start();src.start();
+  await new Promise(r=>src.onended=r);await new Promise(r=>setTimeout(r,150));rec.stop();await done;ac.close();
+  return new Blob(parts,{type:mime})}
+const mrMime=['audio/mp4','audio/ogg;codecs=opus'];
+const FORMATS=[
+ {n:'WAV · 16-bit PCM',t:'audio/wav',e:'wav',about:'The studio standard: uncompressed 16-bit samples.',enc:(f,s)=>wav(f,s,1,16)},
+ {n:'WAV · 8-bit PCM',t:'audio/wav',e:'wav',about:'Retro, lo-fi uncompressed audio at half the size.',enc:(f,s)=>wav(f,s,1,8)},
+ {n:'WAV · 32-bit float',t:'audio/wav',e:'wav',about:'Floating-point samples for maximum headroom.',enc:(f,s)=>wav(f,s,3,32)},
+ {n:'WAV · µ-law',t:'audio/wav',e:'wav',about:'G.711 telephony compression (North America/Japan).',enc:(f,s)=>wav(f,s,7,8)},
+ {n:'WAV · A-law',t:'audio/wav',e:'wav',about:'G.711 telephony compression (Europe/international).',enc:(f,s)=>wav(f,s,6,8)},
+ {n:'AU (Sun/NeXT)',t:'audio/basic',e:'au',about:'Classic Unix audio container, big-endian PCM.',enc:au},
+ {n:'AIFF',t:'audio/aiff',e:'aiff',about:'Apple’s uncompressed format, big-endian PCM.',enc:aiff},
+ {n:'MP3 · 128 kbps',t:'audio/mpeg',e:'mp3',about:'The universal lossy format, encoded with lamejs.',enc:mp3},
+ {n:'WebM · Opus',t:'audio/webm;codecs=opus',e:'webm',mr:'audio/webm;codecs=opus',about:'Modern low-latency web codec via MediaRecorder.'},
+ {n:'MP4 · AAC / OGG · Opus',t:'audio/mp4',e:'m4a',mr:'auto',about:'AAC in MP4 on Safari, Opus in Ogg on Firefox.'}
+];
+function mrPick(){return window.MediaRecorder?mrMime.find(m=>MediaRecorder.isTypeSupported(m)):null}
+FORMATS.forEach(F=>{if(F.mr){F.enc=async(f,s)=>{const m=F.mr==='auto'?mrPick():F.mr;if(!m)throw Error('Not supported by this browser');return viaMR(f,s,m)};
+  F.ok=()=>{const m=F.mr==='auto'?mrPick():F.mr;return !!(m&&window.MediaRecorder&&MediaRecorder.isTypeSupported(m))}}
+  else F.ok=()=>true});
+FORMATS.forEach(F=>{F.dec=()=>{const a=document.createElement('audio');
+  const t=F.t==='audio/aiff'?'audio/aiff':F.t;return F.ok()&&a.canPlayType(t.split(';')[0]+(t.includes(';')?';'+t.split(';')[1]:''))!==''||F.n.startsWith('WAV')||(F.e==='mp3'&&a.canPlayType('audio/mpeg')!=='')}});
+
+/* ---------- synthesis ---------- */
+const SOUNDS=[
+ {n:'Chime',w:'sine',f:[659,784,988,1319],d:.35},{n:'Marimba',w:'tri',f:[262,330,392,523,392,330],d:.22},
+ {n:'Laser',w:'saw',sw:[1800,200],d:.7},{n:'Alarm',w:'square',f:[880,660,880,660],d:.25},
+ {n:'Harp',w:'sine',f:[392,494,587,784,988],d:.3},{n:'Bass drop',w:'sine',sw:[220,35],d:1},
+ {n:'Bubbles',w:'sine',f:[500,720,610,900,540],d:.18},{n:'Siren',w:'tri',sw:[500,1100],d:.5,rep:2},
+ {n:'Synth arp',w:'saw',f:[220,277,330,440,330,277],d:.2},{n:'Wind chimes',w:'sine',f:[1047,1319,1568,1760,1397],d:.3}
+];
+function wave(w,p){const x=p%1;return w==='sine'?Math.sin(2*Math.PI*x):w==='square'?(x<.5?.4:-.4):w==='saw'?(x*2-1)*.5:(Math.abs(x*4-2)-1)*.8}
+function synth(s){
+  const parts=s.sw?Array.from({length:s.rep||1},()=>s.sw):s.f.map(x=>[x,x]);
+  const per=Math.floor(SR*s.d),out=new Float32Array(per*parts.length);let ph=0;
+  parts.forEach((p,k)=>{for(let i=0;i<per;i++){const t=i/per,fr=p[0]+(p[1]-p[0])*t;ph+=fr/SR;
+    const env=s.sw?Math.min(1,t*20)*(1-t*.6):Math.min(1,i/200)*Math.exp(-3*t);
+    out[k*per+i]=wave(s.w,ph)*env*.8}});
+  return out}
+
+/* ---------- routing ---------- */
+const pages=['home','library','recorder','formats'];
+function route(){const h=(location.hash||'#home').slice(1),p=pages.includes(h)?h:'home';
+  pages.forEach(x=>$('#'+x).classList.toggle('on',x===p));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+p));
+  if(p!=='library')player.pause();scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* ---------- library ---------- */
+const player=new Audio(),cache={};let cur=-1;
+const fmt=b=>b>1048576?(b/1048576).toFixed(2)+' MB':(b/1024).toFixed(1)+' KB';
+const lib=$('#lib');
+FORMATS.forEach((F,i)=>{
+  const c=document.createElement('button');c.className='card'+(F.ok()?'':' bad');
+  c.innerHTML=`<div class="f">${i+1}. ${F.n}</div><div class="s">♪ ${SOUNDS[i].n} · .${F.e}</div><div class="st"></div>`;
+  c.onclick=()=>playLib(i,c);lib.appendChild(c)});
+async function playLib(i,c){
+  const F=FORMATS[i],st=c.querySelector('.st'),msg=$('#libmsg');msg.textContent='';
+  if(cur===i&&!player.paused){player.pause();return}
+  document.querySelectorAll('#lib .card').forEach(x=>x.classList.remove('play'));
+  try{
+    if(!cache[i]){st.textContent='Encoding…';const f=synth(SOUNDS[i]);cache[i]=await F.enc(f,SR);}
+    player.src=URL.createObjectURL(cache[i]);cur=i;c.classList.add('play');
+    st.textContent='▶ Playing · '+fmt(cache[i].size);
+    player.onended=()=>{c.classList.remove('play');st.textContent='Played · '+fmt(cache[i].size)};
+    await player.play();
+  }catch(e){c.classList.remove('play');st.textContent='';
+    msg.textContent=F.n+': '+(e.name==='NotSupportedError'?'your browser can’t decode this format (try Safari for AIFF/AU).':e.message)}
+}
+
+/* ---------- formats table ---------- */
+FORMATS.forEach((F,i)=>{const a=document.createElement('audio');
+  const type=(F.mr==='auto'?(mrPick()||F.t):F.t);
+  const can=F.ok()&&a.canPlayType(type)!=='';
+  $('#ftable tbody').insertAdjacentHTML('beforeend',`<tr><td>${i+1}</td><td><b>${F.n}</b></td><td>${F.t.split(';')[0]}</td><td>${F.about}</td><td class="${can?'ok':'no'}">${can?'✓ plays':F.ok()?'✗ can’t decode':'✗ can’t encode'}</td></tr>`)});
+
+/* ---------- recorder ---------- */
+let sel=0,rec=null,takes=0;
+const chips=$('#chips');
+FORMATS.forEach((F,i)=>{const b=document.createElement('button');b.className='chip'+(i===0?' on':'');b.textContent=F.n;
+  b.onclick=()=>{if(rec)return;sel=i;chips.querySelectorAll('.chip').forEach((x,j)=>x.classList.toggle('on',j===i))};chips.appendChild(b)});
+const mmss=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const rb=$('#recbtn');
+rb.onclick=()=>rec?stopRec():startRec();
+async function startRec(){
+  const F=FORMATS[sel],msg=$('#recmsg');msg.textContent='';
+  if(!F.ok()){msg.textContent=F.n+' can’t be recorded in this browser. Pick another format.';return}
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const ctx=new AudioContext(),src=ctx.createMediaStreamSource(stream),proc=ctx.createScriptProcessor(4096,1,1),mute=ctx.createGain();
+    mute.gain.value=0;const chunks=[];
+    proc.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];
+      $('#lvl').style.width=Math.min(100,Math.sqrt(s/d.length)*400)+'%';if(!F.mr)chunks.push(new Float32Array(d))};
+    src.connect(proc);proc.connect(mute);mute.connect(ctx.destination);
+    let mr=null,parts=[],mime=null;
+    if(F.mr){mime=F.mr==='auto'?mrPick():F.mr;mr=new MediaRecorder(stream,{mimeType:mime});mr.ondataavailable=e=>e.data.size&&parts.push(e.data);mr.start()}
+    const t0=Date.now();
+    rec={F,stream,ctx,chunks,mr,parts,mime,t0,timer:setInterval(()=>{const el=Date.now()-t0;
+      $('#time').textContent=mmss(el)+' / 01:00';if(el>=60000)stopRec()},100)};
+    rb.textContent='■ Stop';msg.textContent='Recording as '+F.n+'…';
+  }catch(e){msg.textContent='Microphone unavailable: '+e.message+'. Allow mic access, or open this page in its own tab.'}
+}
+async function stopRec(){
+  const r=rec;rec=null;clearInterval(r.timer);rb.disabled=true;rb.textContent='Encoding…';
+  const dur=Math.min(60000,Date.now()-r.t0);
+  try{
+    let blob;
+    if(r.mr){const done=new Promise(x=>r.mr.onstop=x);r.mr.stop();await done;blob=new Blob(r.parts,{type:r.mime})}
+    else{const n=r.chunks.reduce((a,c)=>a+c.length,0),f=new Float32Array(n);let o=0;r.chunks.forEach(c=>{f.set(c,o);o+=c.length});
+      blob=await r.F.enc(f,r.ctx.sampleRate)}
+    addTake(r.F,blob,dur);$('#recmsg').textContent='Saved take '+takes+'.';
+  }catch(e){$('#recmsg').textContent='Encoding failed: '+e.message}
+  r.stream.getTracks().forEach(t=>t.stop());r.ctx.close();
+  $('#lvl').style.width='0';$('#time').textContent='00:00 / 01:00';rb.disabled=false;rb.textContent='● Start recording';
+}
+function addTake(F,blob,dur){
+  takes++;const url=URL.createObjectURL(blob),d=document.createElement('div');d.className='take';
+  d.innerHTML=`<div><b>Take ${takes}</b><br><span class="s" style="color:var(--mute);font-size:.85rem">${F.n} · ${mmss(dur)} · ${fmt(blob.size)}</span></div><audio controls src="${url}"></audio>`;
+  $('#takes').prepend(d)}
+route();
+</script>
+</body>
+</html>
